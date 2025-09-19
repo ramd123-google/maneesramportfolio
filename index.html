@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f4f4f4;
+    }
+    .auth-container {
+      max-width: 400px;
+      margin: 60px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    .auth-container h2 {
+      margin-bottom: 20px;
+    }
+    .toggle {
+      cursor: pointer;
+      color: #0d6efd;
+      font-weight: 500;
+      display: inline-block;
+      margin-top: 10px;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container text-center">
+    <h2 id="formTitle">Login</h2>
+
+    <form id="authForm" class="text-start">
+      <div id="nameField" class="mb-3" style="display:none;">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" id="name" class="form-control" placeholder="Enter your name">
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-success w-100">Login</button>
+    </form>
+
+    <span class="toggle d-block mt-3" id="toggleForm">Don't have an account? Register</span>
+    <p id="status" class="text-danger"></p>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwpFPgj6Pu5YYjKVEwUG_hb-kGH_f7FwIpe_zRtl8-Dl2CD6wh9B_gTWeT_cNe_XUTX/exec";
+
+    let isLogin = true;
+
+    const formTitle = document.getElementById("formTitle");
+    const nameField = document.getElementById("nameField");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleForm = document.getElementById("toggleForm");
+    const statusText = document.getElementById("status");
+
+    // Toggle between login & register
+    toggleForm.addEventListener("click", () => {
+      isLogin = !isLogin;
+      if (isLogin) {
+        formTitle.innerText = "Login";
+        submitBtn.innerText = "Login";
+        toggleForm.innerText = "Don't have an account? Register";
+        nameField.style.display = "none";
+      } else {
+        formTitle.innerText = "Register";
+        submitBtn.innerText = "Register";
+        toggleForm.innerText = "Already have an account? Login";
+        nameField.style.display = "block";
+      }
+      statusText.innerText = "";
+    });
+
+    // Handle form submit
+    document.getElementById("authForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      const data = {
+        action: isLogin ? "login" : "register",
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+      };
+
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify(data)
+      })
+      .then(res => res.text())
+      .then(msg => {
+        if (msg === "REGISTER_SUCCESS") {
+          statusText.classList.remove("text-danger");
+          statusText.classList.add("text-success");
+          statusText.innerText = "✅ Registered Successfully! You can now login.";
+          isLogin = true;
+          formTitle.innerText = "Login";
+          submitBtn.innerText = "Login";
+          toggleForm.innerText = "Don't have an account? Register";
+          nameField.style.display = "none";
+        } else if (msg === "LOGIN_SUCCESS") {
+          statusText.classList.remove("text-danger");
+          statusText.classList.add("text-success");
+          statusText.innerText = "✅ Login Successful!";
+          window.location.href = "mobile friendly portfolio.html";
+        } else if (msg === "LOGIN_FAILED") {
+          statusText.classList.remove("text-success");
+          statusText.classList.add("text-danger");
+          statusText.innerText = "❌ Invalid email or password!";
+        } else {
+          statusText.classList.remove("text-success");
+          statusText.classList.add("text-danger");
+          statusText.innerText = "❌ Error: " + msg;
+        }
+      })
+      .catch(err => {
+        statusText.classList.remove("text-success");
+        statusText.classList.add("text-danger");
+        statusText.innerText = "Error: " + err;
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
